@@ -1,0 +1,11 @@
+{
+  "name": "beggars",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}

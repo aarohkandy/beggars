@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>beggars</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23d97757'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #faf9f5;
+    --surface: #ffffff;
+    --bubble: #f0eee6;
+    --code: #f0eee6;
+    --text: #1f1e1d;
+    --muted: #73726c;
+    --line: #1f1e1d26;
+    --line-strong: #1f1e1d4d;
+    --accent: #d97757;
+    --accent-strong: #c6613f;
+    --danger: #b53333;
+    --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #262624;
+      --surface: #30302e;
+      --bubble: #141413;
+      --code: #1f1e1d;
+      --text: #faf9f5;
+      --muted: #a6a39a;
+      --line: #dedcd126;
+      --line-strong: #dedcd14d;
+      --danger: #ee8884;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body.empty { grid-template-rows: auto 1fr 1.25fr; }
+  .column { width: min(100% - 2rem, 46rem); margin-inline: auto; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 3.25rem;
+    padding: 0.5rem 1rem;
+  }
+  .brand { font: 1.125rem var(--serif); letter-spacing: -0.01em; }
+  #reset {
+    font: 0.875rem var(--sans);
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.7rem;
+    cursor: pointer;
+  }
+  #reset:hover { background: var(--bubble); }
+  body.busy #reset { visibility: hidden; }
+
+  main { overflow-y: auto; }
+  body.empty main { display: flex; align-items: flex-end; padding-bottom: 1.75rem; }
+  body:not(.empty) #hero { display: none; }
+  #hero { display: flex; justify-content: center; align-items: center; gap: 0.875rem; }
+  #hero h1 { margin: 0; font: 400 clamp(1.9rem, 6vw, 2.75rem)/1.2 var(--serif); letter-spacing: -0.02em; }
+
+  .dot { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--accent); }
+  #hero .dot { width: 1.5rem; height: 1.5rem; flex: none; }
+  .pulse { animation: breathe 1.4s ease-in-out infinite; }
+  @keyframes breathe {
+    0%, 100% { transform: scale(0.7); opacity: 0.5; }
+    50% { transform: scale(1); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+
+  #log { list-style: none; padding: 1.5rem 0 2rem; margin-block: 0; display: flex; flex-direction: column; gap: 1.5rem; }
+  #log > li { overflow-wrap: anywhere; }
+  .user {
+    align-self: flex-end;
+    max-width: 85%;
+    background: var(--bubble);
+    padding: 0.625rem 1rem;
+    border-radius: 1.125rem;
+    white-space: pre-wrap;
+  }
+  .assistant { font: 1.0625rem/1.65 var(--serif); }
+  .assistant > :first-child { margin-top: 0; }
+  .assistant > :last-child { margin-bottom: 0; }
+  .assistant p, .assistant ul, .assistant ol, .assistant pre, .assistant blockquote, .assistant table { margin: 0.8em 0; }
+  .assistant h1, .assistant h2, .assistant h3, .assistant h4 { margin: 1.3em 0 0.5em; line-height: 1.3; font-weight: 600; }
+  .assistant h1 { font-size: 1.4em; }
+  .assistant h2 { font-size: 1.25em; }
+  .assistant h3, .assistant h4 { font-size: 1.1em; }
+  .assistant ul, .assistant ol { padding-left: 1.5rem; }
+  .assistant li { margin: 0.3em 0; }
+  .assistant a { color: inherit; text-underline-offset: 2px; }
+  .assistant hr { border: 0; border-top: 1px solid var(--line); margin: 1.5em 0; }
+  .assistant blockquote { margin-inline: 0; padding-left: 1rem; border-left: 3px solid var(--line-strong); color: var(--muted); }
+  .assistant code { font: 0.875em var(--mono); background: var(--code); padding: 0.1em 0.35em; border-radius: 0.3rem; }
+  .assistant pre {
+    font: 0.875rem/1.55 var(--mono);
+    background: var(--code);
+    border: 1px solid var(--line);
+    border-radius: 0.625rem;
+    padding: 0.875rem 1rem;
+    overflow-x: auto;
+  }
+  .assistant pre code { font: inherit; background: none; padding: 0; }
+  .assistant table { display: block; overflow-x: auto; border-collapse: collapse; font: 0.9375rem/1.5 var(--sans); }
+  .assistant th, .assistant td { border: 1px solid var(--line); padding: 0.4rem 0.7rem; text-align: left; }
+
+  footer { padding-bottom: 0.75rem; }
+  #notice {
+    margin-block: 0 0.5rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    color: var(--danger);
+    border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+    border-radius: 0.75rem;
+  }
+  #composer {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    box-shadow: 0 0.25rem 1.25rem #0000000a;
+    padding: 0.75rem 0.75rem 0.625rem 1rem;
+  }
+  #composer:focus-within { border-color: var(--line-strong); }
+  #input {
+    display: block;
+    width: 100%;
+    max-height: 40dvh;
+    padding: 0.25rem 0;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  #input::placeholder { color: var(--muted); }
+  .row { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+  #model {
+    appearance: none;
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.375rem 1.5rem 0.375rem 0.625rem;
+    font: 0.875rem var(--sans);
+    color: var(--muted);
+    cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238a8880' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E") no-repeat right 0.5rem center / 0.75rem;
+  }
+  #model:hover { background-color: var(--bubble); }
+  #send {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 0.625rem;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  #send:hover { background: var(--accent-strong); }
+  #send svg { width: 1.125rem; height: 1.125rem; }
+  #send .stop, body.busy #send .go { display: none; }
+  body.busy #send .stop { display: block; }
+  body:not(.busy) #input:placeholder-shown + .row #send { opacity: 0.45; cursor: default; }
+  :is(#reset, #model, #send):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fine { margin-block: 0.625rem 0; text-align: center; font-size: 0.75rem; color: var(--muted); }
+</style>
+</head>
+<body class="empty">
+<header>
+  <span class="brand">beggars</span>
+  <button id="reset" type="button" hidden>New chat</button>
+</header>
+
+<main id="scroll">
+  <div class="column">
+    <div id="hero"><span class="dot"></span><h1 id="greeting"></h1></div>
+    <ol id="log" role="log"></ol>
+  </div>
+</main>
+
+<footer>
+  <p id="notice" class="column" role="alert" hidden></p>
+  <form id="composer" class="column">
+    <textarea id="input" rows="1" placeholder="Ask Claude anything" aria-label="Message" autofocus></textarea>
+    <div class="row">
+      <select id="model" aria-label="Model"></select>
+      <button id="send" type="submit" aria-label="Send or stop">
+        <svg class="go" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>
+        <svg class="stop" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.5"/></svg>
+      </button>
+    </div>
+  </form>
+  <p class="fine column">Claude on a shared API key with a monthly budget. Chats stay in this browser.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@18.4.2/lib/marked.umd.js" integrity="sha384-QvXNYvhpa+lukFijvdYPjJP+Qm5GmSdn1bMcP3nmWpGuIacZRn49EQA41RxKqYFT" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous"></script>
+<script type="module">
+  const STORE = "beggars.chat";
+  const STOP_NOTES = {
+    max_tokens: "That reply hit the length limit. Ask Claude to continue.",
+    refusal: "Claude declined to answer that one.",
+  };
+
+  const el = Object.fromEntries(
+    ["reset", "scroll", "greeting", "log", "notice", "composer", "input", "model"].map((id) => [id, document.getElementById(id)]),
+  );
+
+  const saved = load();
+  let messages = saved.messages ?? [];
+  let request = null; // AbortController of the reply being streamed, if any
+  let frame = 0;
+
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE)) ?? {};
+    } catch {
+      return {};
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ messages, model: el.model.value }));
+    } catch {
+      // Storage is full or switched off. The chat still works for this visit.
+    }
+  }
+
+  // A reply must not make the browser fetch remote files or restyle the page.
+  const SANITIZE = { FORBID_TAGS: ["img", "picture", "video", "audio", "source", "style"] };
+
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (node.tagName === "A") {
+      node.target = "_blank";
+      node.rel = "noopener noreferrer";
+    }
+  });
+
+  function bubble({ role, content }) {
+    const item = document.createElement("li");
+    item.className = role;
+    if (role === "user") item.textContent = content;
+    else if (content) item.innerHTML = DOMPurify.sanitize(marked.parse(content), SANITIZE);
+    else item.innerHTML = '<span class="dot pulse"></span>';
+    return item;
+  }
+
+  function render() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    el.log.replaceChildren(...messages.map(bubble));
+    document.body.classList.toggle("empty", messages.length === 0);
+    document.body.classList.toggle("busy", request !== null);
+    el.reset.hidden = messages.length === 0;
+    el.scroll.scrollTop = el.scroll.scrollHeight;
+  }
+
+  function paintReply() {
+    frame ||= requestAnimationFrame(() => {
+      frame = 0;
+      const atBottom = el.scroll.scrollHeight - el.scroll.scrollTop - el.scroll.clientHeight < 80;
+      el.log.lastElementChild.replaceWith(bubble(messages.at(-1)));
+      if (atBottom) el.scroll.scrollTop = el.scroll.scrollHeight;
+    });
+  }
+
+  function notify(text) {
+    el.notice.textContent = text;
+    el.notice.hidden = !text;
+  }
+
+  function resize() {
+    el.input.style.height = "auto";
+    el.input.style.height = `${el.input.scrollHeight}px`;
+  }
+
+  async function* events(response) {
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return;
+      const lines = (buffer + value).split("\n");
+      buffer = lines.pop();
+      for (const line of lines) yield JSON.parse(line);
+    }
+  }
+
+  async function send(text) {
+    const reply = { role: "assistant", content: "" };
+    messages.push({ role: "user", content: text }, reply);
+    request = new AbortController();
+    notify("");
+    render();
+
+    let note = "The reply was cut off before it finished.";
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: el.model.value, messages: messages.slice(0, -1) }),
+        signal: request.signal,
+      });
+      if (!response.ok) {
+        const { error } = await response.json().catch(() => ({}));
+        throw new Error(error ?? `This page's server returned an error (${response.status}).`);
+      }
+      for await (const event of events(response)) {
+        if (event.type === "text") {
+          reply.content += event.text;
+          paintReply();
+        } else if (event.type === "error") {
+          note = event.message;
+        } else if (event.type === "done") {
+          note = STOP_NOTES[event.stop] ?? "";
+          if (event.stop === "refusal") reply.content = "";
+        }
+      }
+    } catch (error) {
+      note = error.name === "AbortError" ? "" : error.message;
+    }
+
+    request = null;
+    if (!reply.content) {
+      messages.splice(-2);
+      if (!el.input.value) {
+        el.input.value = text;
+        resize();
+      }
+    }
+    save();
+    render();
+    notify(note);
+  }
+
+  el.composer.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (request) return request.abort();
+    const text = el.input.value.trim();
+    if (!text) return;
+    el.input.value = "";
+    resize();
+    send(text);
+  });
+
+  el.input.addEventListener("input", resize);
+  el.input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (!request) el.composer.requestSubmit();
+  });
+
+  el.reset.addEventListener("click", () => {
+    messages = [];
+    save();
+    render();
+    notify("");
+    el.input.focus();
+  });
+
+  const hour = new Date().getHours();
+  el.greeting.textContent = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  render();
+
+  try {
+    const { models } = await (await fetch("/api/chat")).json();
+    el.model.replaceChildren(...models.map(({ id, label }) => new Option(label, id)));
+    if (models.some(({ id }) => id === saved.model)) el.model.value = saved.model;
+    el.model.addEventListener("change", save);
+  } catch {
+    notify("This page's server is not responding.");
+  }
+</script>
+</body>
+</html>
